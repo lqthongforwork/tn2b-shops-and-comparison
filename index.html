@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+<title>Unit 9 — Shopping Street!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   SHOPPING STREET — Unit 9 interactive lesson
+   Theme: a colourful high street you walk down, shop by shop.
+   Signature: striped shop "awnings" on every card + a star wallet.
+   ============================================================ */
+:root{
+  --scale: 1;                 /* changed by the Text size buttons */
+  --ink:#2B2A4C;
+  --ink-soft:#5b5a7a;
+  --paper:#FFFEFA;
+  --sun:#FFC93C;
+  --coral:#FF6B6B;
+  --teal:#1FC8B8;
+  --grape:#7C5CFF;
+  --leaf:#3CCB6E;
+  --pink:#FF7FB6;
+  --sky:#36B5FF;
+  --accent: var(--grape);
+  --ok:#2bb673;
+  --no:#ff5a7a;
+  --card-shadow: 0 .5rem 0 rgba(43,42,76,.12), 0 1rem 2rem rgba(43,42,76,.14);
+}
+*{box-sizing:border-box;}
+html{ font-size: calc(18px * var(--scale)); }
+body{
+  margin:0;
+  font-family:'Nunito',system-ui,Segoe UI,Roboto,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(1200px 500px at 50% -120px, rgba(255,255,255,.7), transparent),
+    linear-gradient(180deg,#FFE9C7 0%, #CDEBFF 45%, #E7F8FF 100%);
+  background-attachment:fixed;
+  min-height:100vh;
+  -webkit-text-size-adjust:100%;
+}
+.pavement{
+  position:fixed; left:0; right:0; bottom:0; height:14vh; z-index:-1;
+  background:
+    repeating-linear-gradient(90deg,#cdb89a 0 70px,#c2ac8c 70px 72px),
+    linear-gradient(180deg,#d8c4a6,#c7b291);
+  border-top:.4rem solid #b39e7d;
+}
+
+/* ---------- header ---------- */
+header{
+  position:sticky; top:0; z-index:50;
+  background:rgba(255,255,255,.82);
+  backdrop-filter:blur(8px);
+  border-bottom:.18rem solid rgba(124,92,255,.25);
+  padding:.5rem clamp(.6rem,3vw,1.4rem);
+}
+.bar{
+  max-width:1100px; margin:0 auto;
+  display:flex; align-items:center; gap:.7rem; flex-wrap:wrap; justify-content:space-between;
+}
+.brand{ display:flex; align-items:center; gap:.55rem; }
+.brand .logo{ font-size:1.9rem; line-height:1; filter:drop-shadow(0 3px 0 rgba(0,0,0,.12)); }
+.brand h1{
+  font-family:'Fredoka',sans-serif; font-weight:700;
+  margin:0; font-size:1.35rem; letter-spacing:.5px;
+  color:var(--grape);
+}
+.brand small{ display:block; font-weight:800; color:var(--ink-soft); font-size:.72rem; margin-top:-2px;}
+.controls{ display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
+.wallet{
+  display:flex; align-items:center; gap:.35rem;
+  background:linear-gradient(180deg,#fff6da,#ffe9a8);
+  border:.16rem solid #f2c94c; border-radius:999px;
+  padding:.28rem .7rem; font-weight:900; color:#8a6d12; font-size:1rem;
+  box-shadow:0 .25rem 0 #e0b53e;
+}
+.wallet .star{ font-size:1.15rem; }
+.wallet.pop{ animation:pop .4s ease; }
+@keyframes pop{ 0%{transform:scale(1)} 40%{transform:scale(1.25)} 100%{transform:scale(1)} }
+
+.sizer{ display:flex; align-items:center; gap:.3rem; background:#fff; border-radius:999px; padding:.2rem; border:.16rem solid rgba(124,92,255,.3); box-shadow:0 .25rem 0 rgba(124,92,255,.18);}
+.sizer .lbl{ font-weight:800; font-size:.7rem; color:var(--ink-soft); padding:0 .35rem; }
+.sizer button{
+  border:none; cursor:pointer; border-radius:999px; background:#f0ecff; color:var(--grape);
+  font-family:'Fredoka',sans-serif; font-weight:700; line-height:1; padding:.25rem .5rem;
+  transition:transform .12s;
+}
+.sizer button.aa-s{ font-size:.75rem;} .sizer button.aa-m{ font-size:.95rem;} .sizer button.aa-l{ font-size:1.2rem;}
+.sizer button:hover{ transform:translateY(-2px); background:#e3dbff;}
+.dots{ display:flex; gap:3px; padding:0 .2rem;}
+.dots i{ width:7px; height:7px; border-radius:50%; background:#d9d2ff; }
+.dots i.on{ background:var(--grape); }
+.iconbtn{
+  border:none; cursor:pointer; width:2.3rem; height:2.3rem; border-radius:50%;
+  background:#fff; font-size:1.1rem; border:.16rem solid rgba(124,92,255,.3);
+  box-shadow:0 .25rem 0 rgba(124,92,255,.18); transition:transform .12s;
+}
+.iconbtn:hover{ transform:translateY(-2px); }
+
+/* ---------- street map nav ---------- */
+.streetnav{ max-width:1100px; margin:.55rem auto 0; overflow-x:auto; padding-bottom:.2rem;}
+.streetnav ul{ display:flex; gap:.45rem; list-style:none; margin:0; padding:.1rem; min-width:max-content;}
+.streetnav button{
+  border:none; cursor:pointer; font-family:'Fredoka',sans-serif; font-weight:600;
+  font-size:.82rem; padding:.4rem .7rem; border-radius:999px; white-space:nowrap;
+  background:#fff; color:var(--ink-soft); border:.16rem solid #e7e3ff;
+  display:flex; align-items:center; gap:.3rem; transition:.15s;
+}
+.streetnav button .n{ font-size:1.05rem;}
+.streetnav button:hover{ transform:translateY(-2px); }
+.streetnav button.active{ background:var(--accent); color:#fff; border-color:transparent; box-shadow:0 .3rem 0 rgba(0,0,0,.12);}
+.streetnav button.done-stop::after{ content:"✓"; color:var(--leaf); font-weight:900; }
+
+/* ---------- layout ---------- */
+main{ max-width:1000px; margin:0 auto; padding:clamp(.7rem,3vw,1.6rem) clamp(.6rem,3vw,1.4rem) 16vh; }
+.section{ display:none; animation:fade .4s ease; }
+.section.show{ display:block; }
+@keyframes fade{ from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:none} }
+
+/* shop card with awning */
+.shopcard{
+  background:var(--paper); border-radius:1.3rem; box-shadow:var(--card-shadow);
+  overflow:hidden; margin-bottom:1.1rem; border:.14rem solid rgba(43,42,76,.06);
+}
+.awning{
+  height:1.4rem;
+  background:repeating-linear-gradient(90deg, var(--accent) 0 26px, #ffffff 26px 52px);
+  box-shadow:inset 0 -.4rem .5rem rgba(0,0,0,.08);
+  position:relative;
+}
+.awning::after{
+  content:""; position:absolute; left:0; right:0; bottom:-.55rem; height:.6rem;
+  background:repeating-linear-gradient(90deg, var(--accent) 0 26px, transparent 26px 52px);
+  -webkit-mask:radial-gradient(.55rem at 50% 0, transparent 98%, #000) 0 0/52px 100%;
+          mask:radial-gradient(.55rem at 50% 0, transparent 98%, #000) 0 0/52px 100%;
+}
+.cardbody{ padding:clamp(.9rem,3vw,1.6rem) clamp(.9rem,3vw,1.7rem) clamp(1.1rem,3vw,1.7rem); }
+
+.tag{
+  display:inline-flex; align-items:center; gap:.4rem; font-family:'Fredoka',sans-serif; font-weight:600;
+  background:color-mix(in srgb, var(--accent) 16%, white); color:var(--accent);
+  padding:.25rem .7rem; border-radius:999px; font-size:.78rem; margin-bottom:.5rem;
+}
+h2.head{ font-family:'Fredoka',sans-serif; font-weight:700; margin:.1rem 0 .4rem; font-size:1.7rem; line-height:1.1;}
+.lead{ font-size:1.02rem; font-weight:600; color:var(--ink-soft); margin:.2rem 0 1rem; }
+.foxie{ display:flex; align-items:flex-start; gap:.6rem; background:#fff; border:.16rem dashed color-mix(in srgb,var(--accent) 45%, white);
+  border-radius:1rem; padding:.7rem .9rem; margin:.2rem 0 1.1rem; }
+.foxie .fox{ font-size:1.8rem; line-height:1; }
+.foxie p{ margin:0; font-weight:700; font-size:.97rem; }
+
+/* hero / home */
+.hero{ text-align:center; padding:clamp(1rem,4vw,2rem) 1rem 1.4rem; }
+.hero .big{ font-family:'Fredoka',sans-serif; font-weight:700; font-size:clamp(2rem,7vw,3.3rem); line-height:1.02; margin:.2rem 0;}
+.hero .big .c1{color:var(--coral)} .hero .big .c2{color:var(--teal)} .hero .big .c3{color:var(--grape)}
+.hero .sub{ font-weight:800; color:var(--ink-soft); font-size:1.05rem; max-width:36rem; margin:.4rem auto 0;}
+.parade{ font-size:clamp(1.6rem,6vw,2.6rem); letter-spacing:.2rem; margin:.6rem 0; }
+.menu-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:.8rem; margin-top:1.2rem; }
+.menu-card{
+  cursor:pointer; border:none; text-align:left; color:var(--ink);
+  background:var(--paper); border-radius:1.1rem; padding:1rem; box-shadow:var(--card-shadow);
+  display:flex; flex-direction:column; gap:.25rem; transition:transform .15s;
+  border-top:.5rem solid var(--mc);
+}
+.menu-card:hover{ transform:translateY(-4px) rotate(-1deg); }
+.menu-card .mc-ic{ font-size:2rem; }
+.menu-card .mc-t{ font-family:'Fredoka',sans-serif; font-weight:600; font-size:1.05rem; }
+.menu-card .mc-d{ font-size:.8rem; font-weight:700; color:var(--ink-soft); }
+
+/* buttons */
+.btn{
+  border:none; cursor:pointer; font-family:'Fredoka',sans-serif; font-weight:600;
+  font-size:1.05rem; color:#fff; background:var(--accent); padding:.65rem 1.2rem;
+  border-radius:999px; box-shadow:0 .35rem 0 rgba(0,0,0,.18); transition:transform .1s, box-shadow .1s;
+}
+.btn:hover{ transform:translateY(-2px); }
+.btn:active{ transform:translateY(.25rem); box-shadow:0 .1rem 0 rgba(0,0,0,.18); }
+.btn.ghost{ background:#fff; color:var(--accent); border:.18rem solid var(--accent); box-shadow:0 .35rem 0 color-mix(in srgb,var(--accent) 40%, white);}
+.btn.big{ font-size:1.25rem; padding:.8rem 1.6rem; }
+.btn-row{ display:flex; gap:.7rem; flex-wrap:wrap; justify-content:center; margin-top:1.3rem; }
+.btn-row.left{ justify-content:flex-start; }
+
+.btn-hear{
+  border:none; cursor:pointer; background:#eef0ff; color:var(--grape); font-weight:800;
+  border-radius:999px; padding:.4rem .8rem; font-size:.9rem; border:.14rem solid #dfe2ff;
+}
+.btn-hear:hover{ background:#e0e4ff; }
+.btn-hear.tiny{ font-size:.78rem; padding:.3rem .6rem; }
+
+/* flip cards grid (vocab presentation) */
+.flash-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(135px,1fr)); gap:.8rem; }
+.flip{ perspective:900px; cursor:pointer; height:9.5rem; }
+.flip-inner{ position:relative; width:100%; height:100%; transition:transform .55s; transform-style:preserve-3d; }
+.flip.flipped .flip-inner{ transform:rotateY(180deg); }
+.flip-front,.flip-back{
+  position:absolute; inset:0; backface-visibility:hidden; border-radius:1rem;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+  padding:.6rem; box-shadow:var(--card-shadow);
+}
+.flip-front{ background:#fff; border:.2rem solid color-mix(in srgb,var(--accent) 30%, white); }
+.flip-icon{ font-size:2.6rem; line-height:1; }
+.flip-title{ font-family:'Fredoka',sans-serif; font-weight:600; font-size:1.02rem; margin-top:.3rem; }
+.flip-front .hintflip{ font-size:.66rem; color:var(--ink-soft); font-weight:800; margin-top:.25rem; }
+.flip-back{ background:linear-gradient(160deg, color-mix(in srgb,var(--accent) 18%, white), #fff); transform:rotateY(180deg); border:.2rem solid var(--accent);}
+.flip-back-title{ font-family:'Fredoka',sans-serif; font-weight:600; font-size:.95rem; color:var(--accent);}
+.flip-back-text{ font-weight:800; font-size:.85rem; margin:.35rem 0 .5rem; }
+
+/* quiz / MCQ */
+.activity{ margin-top:.4rem; }
+.act-title{ font-family:'Fredoka',sans-serif; font-weight:600; font-size:1.15rem; display:flex; align-items:center; gap:.4rem; margin:.3rem 0 .2rem; }
+.act-hint{ font-weight:700; color:var(--ink-soft); font-size:.9rem; margin:0 0 .8rem; }
+.quiz{ background:#fff; border-radius:1.1rem; padding:clamp(.9rem,3vw,1.3rem); box-shadow:var(--card-shadow); }
+.q-progress{ font-weight:900; color:var(--accent); font-size:.85rem; letter-spacing:.5px; }
+.q-bar{ height:.55rem; background:#eee; border-radius:999px; overflow:hidden; margin:.4rem 0 .9rem; }
+.q-bar i{ display:block; height:100%; background:var(--accent); width:0; transition:width .3s; border-radius:999px;}
+.q-text{ font-size:1.2rem; font-weight:800; margin:.2rem 0 .6rem; }
+.q-text b{ color:var(--accent); }
+.options{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:.6rem; margin:.5rem 0; }
+.option{
+  border:none; cursor:pointer; font-family:'Nunito',sans-serif; font-weight:800; font-size:1.05rem;
+  background:#f7f6ff; color:var(--ink); padding:.75rem .8rem; border-radius:.9rem;
+  border:.18rem solid #e7e3ff; transition:transform .1s; text-align:center;
+}
+.option:hover:not(.locked){ transform:translateY(-2px); border-color:var(--accent); }
+.option.correct{ background:#e3f9ec; border-color:var(--ok); color:#1c7a4d; }
+.option.wrong{ background:#ffe7ec; border-color:var(--no); color:#b02a44; }
+.option.locked{ cursor:default; }
+.feedback{ font-weight:900; font-size:1.05rem; min-height:1rem; display:flex; flex-direction:column; gap:.6rem; margin-top:.5rem;}
+.feedback.ok{ color:var(--ok); } .feedback.no{ color:#c43; }
+.btn-next,.btn-again{
+  align-self:flex-start; border:none; cursor:pointer; font-family:'Fredoka',sans-serif; font-weight:600;
+  color:#fff; background:var(--accent); padding:.55rem 1.1rem; border-radius:999px; font-size:1rem;
+  box-shadow:0 .3rem 0 rgba(0,0,0,.18);
+}
+.btn-next:active{ transform:translateY(.2rem); }
+.quiz-done{ text-align:center; padding:.8rem; }
+.big-emoji{ font-size:3rem; animation:bounce 1s ease infinite; }
+@keyframes bounce{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+.done-title{ font-family:'Fredoka',sans-serif; font-weight:600; font-size:1.4rem; margin:.3rem 0 .8rem; }
+
+/* matching */
+.match{ display:grid; grid-template-columns:1fr 1fr; gap:.6rem 1rem; background:#fff; border-radius:1.1rem; padding:clamp(.8rem,3vw,1.2rem); box-shadow:var(--card-shadow); }
+.match-col{ display:flex; flex-direction:column; gap:.55rem; }
+.match-card{
+  border:none; cursor:pointer; font-weight:800; font-size:1rem; padding:.7rem .6rem; border-radius:.9rem;
+  background:#f6f5ff; border:.18rem solid #e7e3ff; transition:.12s; text-align:center; color:var(--ink);
+  display:flex; align-items:center; justify-content:center; gap:.35rem; min-height:3rem;
+}
+.match-card .mi{ font-size:1.3rem; }
+.match-card.sel{ border-color:var(--accent); background:color-mix(in srgb,var(--accent) 14%, white); transform:scale(1.03); }
+.match-card.done{ background:#e3f9ec; border-color:var(--ok); color:#1c7a4d; cursor:default; }
+.match-card.shake{ animation:shake .4s; }
+@keyframes shake{ 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+/* sort buckets */
+.pool{ display:flex; flex-wrap:wrap; gap:.5rem; justify-content:center; margin-bottom:1rem; }
+.chip{
+  border:none; cursor:pointer; font-weight:800; font-size:1rem; padding:.55rem .9rem; border-radius:999px;
+  background:#fff; border:.18rem solid var(--accent); color:var(--accent); transition:.12s; box-shadow:0 .25rem 0 color-mix(in srgb,var(--accent) 35%, white);
+}
+.chip.sel{ background:var(--accent); color:#fff; transform:translateY(-2px); }
+.chip.placed{ display:none; }
+.buckets{ display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:.7rem; }
+.bucket{ background:#fff; border-radius:1rem; padding:.8rem; box-shadow:var(--card-shadow); border:.2rem dashed #d9d4f5; min-height:6.5rem; }
+.bucket.hot{ border-color:var(--accent); background:color-mix(in srgb,var(--accent) 8%, white); }
+.bucket h4{ font-family:'Fredoka',sans-serif; font-weight:600; margin:.1rem 0 .5rem; font-size:1rem; text-align:center; color:var(--accent);}
+.bucket .drop{ display:flex; flex-wrap:wrap; gap:.4rem; justify-content:center; }
+.bucket .drop .got{ background:#e3f9ec; color:#1c7a4d; border:.16rem solid var(--ok); padding:.3rem .6rem; border-radius:999px; font-weight:800; font-size:.9rem; }
+
+/* spell tiles */
+.spell{ background:#fff; border-radius:1.1rem; padding:clamp(.9rem,3vw,1.3rem); box-shadow:var(--card-shadow); text-align:center; }
+.spell .clue{ font-size:3rem; }
+.spell .cluetxt{ font-weight:800; color:var(--ink-soft); margin:.2rem 0 .8rem; font-size:1rem;}
+.slots{ display:flex; gap:.35rem; justify-content:center; flex-wrap:wrap; margin:.4rem 0 .9rem; min-height:3rem;}
+.slot{ width:2.5rem; height:3rem; border-radius:.6rem; border:.2rem dashed #cfc8f0; background:#faf9ff; display:flex; align-items:center; justify-content:center; font-family:'Fredoka',sans-serif; font-weight:700; font-size:1.5rem; text-transform:uppercase; }
+.slot.full{ border-style:solid; border-color:var(--accent); background:color-mix(in srgb,var(--accent) 10%, white); cursor:pointer; }
+.tiles{ display:flex; gap:.4rem; justify-content:center; flex-wrap:wrap; }
+.tile{
+  border:none; cursor:pointer; width:2.6rem; height:2.9rem; border-radius:.6rem; font-family:'Fredoka',sans-serif; font-weight:700; font-size:1.4rem;
+  text-transform:uppercase; background:var(--sun); color:#7a5d00; box-shadow:0 .3rem 0 #d9a92f; transition:.1s;
+}
+.tile:hover{ transform:translateY(-2px);} .tile:active{ transform:translateY(.2rem); box-shadow:0 .05rem 0 #d9a92f;}
+.tile.used{ visibility:hidden; }
+.spell .res{ font-weight:900; font-size:1.1rem; min-height:1.2rem; margin-top:.3rem;}
+
+/* star table (superlative) */
+.tablewrap{ overflow-x:auto; margin:.4rem 0 1rem; }
+.startable{ width:100%; border-collapse:separate; border-spacing:.25rem; min-width:340px; }
+.startable th,.startable td{ background:#fff; padding:.5rem .4rem; border-radius:.6rem; text-align:center; font-weight:800; }
+.startable thead th{ font-family:'Fredoka',sans-serif; font-weight:600; font-size:1rem; background:color-mix(in srgb,var(--accent) 16%, white); color:var(--accent);}
+.startable thead .shopname .ic{ font-size:1.6rem; display:block; }
+.startable td.feat{ text-align:left; background:#f6f5ff; color:var(--ink); }
+.stars-cell{ font-size:1.05rem; color:var(--sun); letter-spacing:1px; white-space:nowrap; }
+
+/* sentence builder (speaking) */
+.builder{ background:#fff; border-radius:1.1rem; padding:clamp(1rem,3vw,1.4rem); box-shadow:var(--card-shadow); }
+.frame{ font-family:'Fredoka',sans-serif; font-weight:500; font-size:1.5rem; line-height:1.9; text-align:center; }
+.blank{
+  border:none; cursor:pointer; font-family:'Fredoka',sans-serif; font-weight:600; font-size:1.3rem;
+  background:var(--sun); color:#7a5d00; padding:.1rem .6rem; border-radius:.6rem; margin:0 .15rem;
+  box-shadow:0 .2rem 0 #d9a92f; transition:.1s;
+}
+.blank.empty{ background:#efeaff; color:var(--grape); box-shadow:0 .2rem 0 #cfc4ff; }
+.blank:hover{ transform:translateY(-2px); }
+.builder .controls-row{ display:flex; gap:.6rem; flex-wrap:wrap; justify-content:center; margin-top:1rem;}
+.swap-note{ text-align:center; font-weight:700; color:var(--ink-soft); font-size:.85rem; margin-top:.5rem; }
+
+/* writing pad */
+.pad{ background:#fff; border-radius:1.1rem; padding:clamp(1rem,3vw,1.4rem); box-shadow:var(--card-shadow); }
+.wordbank{ display:flex; flex-wrap:wrap; gap:.4rem; margin:.4rem 0 .8rem; }
+.wordbank button{ border:none; cursor:pointer; font-weight:800; font-size:.92rem; padding:.35rem .7rem; border-radius:999px; background:#f0ecff; color:var(--grape); border:.14rem solid #ddd5ff;}
+.wordbank button:hover{ background:#e3dbff; }
+.wb-label{ font-weight:900; font-size:.8rem; color:var(--ink-soft); width:100%; }
+textarea#writepad{
+  width:100%; min-height:9rem; border-radius:.9rem; border:.18rem solid #e2ddff; padding:.8rem;
+  font-family:'Nunito',sans-serif; font-weight:700; font-size:1.1rem; color:var(--ink); resize:vertical; line-height:1.6;
+  background:repeating-linear-gradient(180deg, #fff 0 calc(1.6em - 1px), #f0ecff calc(1.6em - 1px) 1.6em);
+}
+textarea#writepad:focus{ outline:none; border-color:var(--grape); }
+.write-feedback{ font-weight:900; font-size:1rem; margin-top:.7rem; }
+.prompts li{ font-weight:800; font-size:1rem; margin:.3rem 0; }
+.prompts b{ color:var(--accent); }
+
+/* skills self-check */
+.selfcheck{ background:#fff; border-radius:1.1rem; padding:1rem 1.2rem; box-shadow:var(--card-shadow); margin-top:1rem; }
+.selfcheck h4{ font-family:'Fredoka',sans-serif; font-weight:600; margin:.1rem 0 .6rem; }
+.sc-row{ display:flex; align-items:center; gap:.6rem; padding:.4rem 0; border-bottom:.1rem dashed #eee; flex-wrap:wrap; }
+.sc-row span.q{ font-weight:800; flex:1 1 200px; }
+.smiley{ border:none; cursor:pointer; font-size:1.4rem; background:transparent; border-radius:50%; padding:.1rem .25rem; opacity:.45; transition:.12s; }
+.smiley.on{ opacity:1; transform:scale(1.2); }
+
+/* finish */
+.finish-wrap{ text-align:center; padding:1rem; }
+.trophy{ font-size:4.5rem; animation:spin 4s linear infinite; }
+@keyframes spin{ 0%{transform:rotate(-6deg)} 50%{transform:rotate(6deg)} 100%{transform:rotate(-6deg)} }
+.finish-stars{ font-family:'Fredoka',sans-serif; font-weight:700; font-size:2rem; color:#b8860b; }
+.confetti{ position:fixed; top:-10vh; font-size:1.4rem; pointer-events:none; z-index:999; animation:fall linear forwards; }
+@keyframes fall{ to{ transform:translateY(120vh) rotate(360deg); opacity:.9; } }
+
+/* accessibility */
+:focus-visible{ outline:.2rem solid #1b1b3a; outline-offset:.15rem; border-radius:.4rem; }
+@media (prefers-reduced-motion: reduce){
+  *{ animation:none !important; transition:none !important; }
+}
+@media (max-width:520px){
+  .match{ grid-template-columns:1fr 1fr; }
+  .frame{ font-size:1.25rem; }
+  .blank{ font-size:1.1rem; }
+  .brand h1{ font-size:1.1rem;}
+}
+.hidden{ display:none !important; }
+</style>
+</head>
+<body>
+<div class="pavement" aria-hidden="true"></div>
+
+<header>
+  <div class="bar">
+    <div class="brand">
+      <span class="logo">🛍️</span>
+      <div>
+        <h1>Shopping Street</h1>
+        <small>Unit 9 · Shops &amp; Comparing</small>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="sizer" role="group" aria-label="Text size">
+        <span class="lbl">Text size</span>
+        <button class="aa-s" onclick="setSize(-1)" aria-label="Make text smaller">A−</button>
+        <span class="dots" id="sizeDots"><i></i><i class="on"></i><i></i><i></i><i></i></span>
+        <button class="aa-l" onclick="setSize(1)" aria-label="Make text bigger">A＋</button>
+      </div>
+      <button class="iconbtn" id="muteBtn" onclick="toggleMute()" aria-label="Sound on or off" title="Sound on/off">🔊</button>
+      <div class="wallet" id="wallet" title="Your stars"><span class="star">⭐</span><span id="starCount">0</span></div>
+    </div>
+  </div>
+  <nav class="streetnav" aria-label="Lesson stops">
+    <ul id="navList"></ul>
+  </nav>
+</header>
+
+<main id="main"><!-- sections injected/declared below --></main>
+
+<!-- ===================== HOME ===================== -->
+<template id="tpl-extra"></template>
+
+<script>
+/* =========================================================
+   tiny helpers
+   ========================================================= */
+function el(tag, props, ...kids){
+  const n=document.createElement(tag);
+  if(props) for(const k in props){
+    const v=props[k];
+    if(k==='class') n.className=v;
+    else if(k==='html') n.innerHTML=v;
+    else if(k.slice(0,2)==='on' && typeof v==='function') n.addEventListener(k.slice(2).toLowerCase(), v);
+    else if(v!==false && v!=null) n.setAttribute(k, v);
+  }
+  kids.flat().forEach(c=>{ if(c==null||c===false) return; n.appendChild(typeof c==='string'?document.createTextNode(c):c); });
+  return n;
+}
+const $=(s,r=document)=>r.querySelector(s);
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+function stripHTML(s){ const d=document.createElement('div'); d.innerHTML=s; return (d.textContent||'').trim(); }
+
+/* =========================================================
+   sound (Web Audio) + speech
+   ========================================================= */
+const App={ levels:[0.8,1,1.18,1.4,1.65], li:1, muted:false, stars:0, audio:null, visited:{} };
+function ensureAudio(){ if(!App.audio){ try{ App.audio=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(App.audio&&App.audio.state==='suspended'){ App.audio.resume(); } return App.audio; }
+function tone(freq,dur,start,type='sine',vol=0.2){
+  const ac=ensureAudio(); if(!ac||App.muted) return;
+  const o=ac.createOscillator(), g=ac.createGain();
+  o.type=type; o.frequency.value=freq;
+  const t=ac.currentTime+start;
+  o.connect(g); g.connect(ac.destination);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.start(t); o.stop(t+dur+0.03);
+}
+const sfxClick  =()=>tone(520,0.07,0,'triangle',0.12);
+const sfxCorrect=()=>{ [523,659,784].forEach((n,i)=>tone(n,0.15,i*0.08,'sine',0.2)); tone(1046,0.2,0.25,'sine',0.18); };
+const sfxWrong  =()=>{ tone(196,0.16,0,'sine',0.13); tone(155,0.2,0.12,'sine',0.12); };
+const sfxStar   =()=>{ tone(880,0.1,0,'triangle',0.18); tone(1318,0.14,0.07,'triangle',0.15); };
+const sfxWin    =()=>{ [523,659,784,1046,784,1046,1318,1568].forEach((n,i)=>tone(n,0.2,i*0.12,'sine',0.2)); };
+
+let voicePref=null;
+function pickVoice(){ try{ const vs=speechSynthesis.getVoices(); voicePref = vs.find(v=>/en-GB/i.test(v.lang)) || vs.find(v=>/^en/i.test(v.lang)) || vs[0] || null; }catch(e){} }
+if('speechSynthesis' in window){ pickVoice(); window.speechSynthesis.onvoiceschanged=pickVoice; }
+function speak(text){ try{ if(!('speechSynthesis' in window))return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); if(voicePref)u.voice=voicePref; u.rate=0.9; u.pitch=1.05; speechSynthesis.speak(u);}catch(e){} }
+
+/* =========================================================
+   controls: text size, mute, stars
+   ========================================================= */
+function applySize(){
+  document.documentElement.style.setProperty('--scale', App.levels[App.li]);
+  $('#sizeDots').querySelectorAll('i').forEach((d,idx)=> d.classList.toggle('on', idx===App.li));
+}
+function setSize(dir){ sfxClick(); App.li=Math.max(0,Math.min(App.levels.length-1, App.li+dir)); applySize(); }
+function toggleMute(){ App.muted=!App.muted; $('#muteBtn').textContent=App.muted?'🔇':'🔊'; if(!App.muted){ ensureAudio(); sfxClick(); } }
+function addStars(n){
+  App.stars+=n; $('#starCount').textContent=App.stars;
+  const w=$('#wallet'); w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop'); sfxStar();
+}
+
+/* =========================================================
+   navigation / stops
+   ========================================================= */
+const STOPS=[
+  {id:'home',   label:'Home',     icon:'🏠', accent:'var(--grape)'},
+  {id:'vocab1', label:'Shops',    icon:'🏪', accent:'var(--coral)'},
+  {id:'vocab2', label:'Word Shop',icon:'💬', accent:'var(--teal)'},
+  {id:'comp',   label:'Compare 2',icon:'⚖️', accent:'var(--sky)'},
+  {id:'super',  label:'The Best!',icon:'🏆', accent:'var(--sun)'},
+  {id:'prod',   label:'Your Turn',icon:'⭐', accent:'var(--leaf)'},
+  {id:'finish', label:'Finish',   icon:'🎉', accent:'var(--pink)'}
+];
+function buildNav(){
+  const ul=$('#navList'); ul.innerHTML='';
+  STOPS.forEach(s=>{
+    const b=el('button',{onclick:()=>go(s.id), 'data-id':s.id}, el('span',{class:'n'},s.icon), s.label);
+    ul.appendChild(el('li',{}, b));
+  });
+}
+function go(id){
+  sfxClick();
+  document.querySelectorAll('.section').forEach(sec=> sec.classList.toggle('show', sec.id==='sec-'+id));
+  const stop=STOPS.find(s=>s.id===id);
+  document.documentElement.style.setProperty('--accent', stop.accent);
+  // mark visited
+  App.visited[id]=true;
+  document.querySelectorAll('#navList button').forEach(b=>{
+    const sid=b.getAttribute('data-id');
+    b.classList.toggle('active', sid===id);
+    b.classList.toggle('done-stop', !!App.visited[sid] && sid!=='home' && sid!==id);
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* =========================================================
+   DATA
+   ========================================================= */
+const SHOPS=[
+  {name:"baker's",         icon:'🥖', back:'You can buy <b>bread</b> and <b>cakes</b> here.',      sells:'bread &amp; cakes',     si:'🍞'},
+  {name:"bookshop",        icon:'📚', back:'You can buy <b>novels</b> and <b>comics</b> here.',    sells:'novels &amp; comics',   si:'📕'},
+  {name:"butcher's",       icon:'🥩', back:'You can buy <b>meat</b> and <b>chicken</b> here.',     sells:'meat &amp; chicken',    si:'🍗'},
+  {name:"chemist",         icon:'💊', back:'You can buy <b>medicine</b> and <b>sun cream</b> here.',sells:'medicine',             si:'🧴'},
+  {name:"clothes shop",    icon:'👕', back:'You can buy <b>jeans</b> and <b>T-shirts</b> here.',   sells:'jeans &amp; T-shirts',  si:'👖'},
+  {name:"department store",icon:'🏬', back:'You can buy <b>lots of different things</b> here.',    sells:'lots of things',        si:'🛒'},
+  {name:"electronics shop",icon:'📱', back:'You can buy <b>mobiles</b> and <b>tablets</b> here.',  sells:'mobiles &amp; tablets', si:'💻'},
+  {name:"music shop",      icon:'🎸', back:'You can buy <b>guitars</b> and <b>pianos</b> here.',   sells:'guitars &amp; pianos',  si:'🎹'},
+  {name:"newsagent",       icon:'📰', back:'You can buy <b>magazines</b> and <b>pens</b> here.',   sells:'magazines &amp; pens',  si:'✒️'},
+  {name:"pet shop",        icon:'🐶', back:'You can buy <b>cats</b> and <b>birds</b> here.',       sells:'cats &amp; birds',      si:'🐦'},
+  {name:"sports shop",     icon:'⚽', back:'You can buy <b>rackets</b> and <b>boots</b> here.',    sells:'rackets &amp; boots',   si:'🎾'},
+  {name:"toy shop",        icon:'🧸', back:'You can buy <b>games</b> and <b>puzzles</b> here.',    sells:'games &amp; puzzles',   si:'🧩'}
+];
+const WORDS=[
+  {word:'selection',  icon:'🗂️', mean:'a group of things to choose from', ex:'The shop has a big <b>selection</b> of toys.'},
+  {word:'electronic', icon:'🔌', mean:'works with electricity and chips',  ex:'A phone is an <b>electronic</b> thing.'},
+  {word:'gadget',     icon:'🎛️', mean:'a small clever machine that helps you', ex:'This little <b>gadget</b> opens cans!'},
+  {word:'tablet',     icon:'📲', mean:'a flat computer you touch',         ex:'I play games on my <b>tablet</b>.'},
+  {word:'customer',   icon:'🧑‍🦰', mean:'a person who buys things',          ex:'The <b>customer</b> bought some bread.'},
+  {word:'store',      icon:'🏪', mean:'another word for a shop',           ex:"Let's go to the toy <b>store</b>!"},
+  {word:'literature', icon:'📖', mean:'books and writing, like stories',   ex:'We read English <b>literature</b> at school.'},
+  {word:'different',  icon:'🎨', mean:'not the same',                      ex:'These shoes are <b>different</b> colours.'},
+  {word:'advert',     icon:'📢', mean:'a message that says "buy this!"',   ex:'I saw a funny <b>advert</b> on TV.'},
+  {word:'advertise',  icon:'📣', mean:'to tell people about something to sell it', ex:'Shops <b>advertise</b> to sell more.'},
+  {word:'possible',   icon:'✅', mean:'able to happen',                    ex:'It is <b>possible</b> to buy it online.'},
+  {word:'price',      icon:'💲', mean:'how much money something costs',     ex:'The <b>price</b> of the toy is £5.'}
+];
+
+/* =========================================================
+   GENERIC ACTIVITY ENGINES
+   ========================================================= */
+// ---- flip-card grid (presentation) ----
+function buildFlashGrid(mount, cards){
+  const grid=el('div',{class:'flash-grid'});
+  cards.forEach(c=>{
+    const card=el('div',{class:'flip', role:'button', tabindex:'0'});
+    const inner=el('div',{class:'flip-inner'});
+    inner.appendChild(el('div',{class:'flip-front'},
+      el('div',{class:'flip-icon'},c.icon),
+      el('div',{class:'flip-title'},c.title),
+      el('div',{class:'hintflip'},'tap me!')
+    ));
+    const back=el('div',{class:'flip-back'});
+    back.appendChild(el('div',{class:'flip-back-title'},c.title));
+    back.appendChild(el('div',{class:'flip-back-text', html:c.back}));
+    back.appendChild(el('button',{class:'btn-hear tiny', onclick:(e)=>{ e.stopPropagation(); sfxClick(); speak(c.say); }},'🔊 Hear it'));
+    inner.appendChild(back);
+    card.appendChild(inner);
+    const flip=()=>{ sfxClick(); card.classList.toggle('flipped'); };
+    card.addEventListener('click',flip);
+    card.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); flip(); }});
+    grid.appendChild(card);
+  });
+  mount.appendChild(grid);
+}
+
+// ---- multiple choice quiz ----
+function buildMCQ(mount, items, opts={}){
+  let i=0, score=0, answered=false;
+  const card=el('div',{class:'quiz'}); mount.appendChild(card);
+  function render(){
+    answered=false; card.innerHTML='';
+    const it=items[i];
+    card.appendChild(el('div',{class:'q-progress'}, 'Question '+(i+1)+' of '+items.length));
+    const bar=el('div',{class:'q-bar'}); const fill=el('i'); fill.style.width=Math.round(i/items.length*100)+'%'; bar.appendChild(fill); card.appendChild(bar);
+    card.appendChild(el('div',{class:'q-text', html:it.q}));
+    if(it.say){ card.appendChild(el('button',{class:'btn-hear', onclick:()=>{ sfxClick(); speak(it.say); }},'🔊 Hear it')); }
+    const opt=el('div',{class:'options'});
+    it.opts.forEach((o,idx)=>{
+      const b=el('button',{class:'option', html:o, onclick:()=>choose(idx,b,opt)});
+      opt.appendChild(b);
+    });
+    card.appendChild(opt);
+    card.appendChild(el('div',{class:'feedback'}));
+  }
+  function choose(idx,b,opt){
+    if(answered) return; answered=true;
+    const it=items[i]; const fb=card.querySelector('.feedback');
+    [...opt.children].forEach(c=>c.classList.add('locked'));
+    if(idx===it.a){
+      b.classList.add('correct'); score++; addStars(1); sfxCorrect();
+      fb.className='feedback ok'; fb.appendChild(el('div',{},'🎉 '+(it.good||'Brilliant!')));
+    } else {
+      b.classList.add('wrong'); sfxWrong(); opt.children[it.a].classList.add('correct');
+      fb.className='feedback no'; fb.appendChild(el('div',{html:'💡 '+(it.hint||('The answer is <b>'+stripHTML(it.opts[it.a])+'</b>'))}));
+    }
+    fb.appendChild(el('button',{class:'btn-next', onclick:()=>{ sfxClick(); i++; (i<items.length)?render():finish(); }}, i<items.length-1?'Next ➜':'See my score ✓'));
+  }
+  function finish(){
+    card.innerHTML='';
+    const perfect=score===items.length;
+    card.appendChild(el('div',{class:'quiz-done'},
+      el('div',{class:'big-emoji'}, perfect?'🏆':'🌟'),
+      el('div',{class:'done-title'}, 'You got '+score+' out of '+items.length+'!'),
+      el('button',{class:'btn-again', onclick:()=>{ sfxClick(); i=0; score=0; render(); }},'🔁 Play again')
+    ));
+  }
+  render();
+}
+
+// ---- matching (two columns) ----
+function buildMatch(mount, pairs){
+  let matched=0, sel=null;
+  const wrap=el('div',{class:'match'});
+  const colA=el('div',{class:'match-col'}), colB=el('div',{class:'match-col'});
+  pairs.forEach((p,i)=>{
+    const a=el('button',{class:'match-card a', html:p.a, onclick:()=>pickA(i,a)});
+    colA.appendChild(a);
+  });
+  shuffle(pairs.map((_,i)=>i)).forEach(i=>{
+    const b=el('button',{class:'match-card b', html:pairs[i].b, onclick:()=>pickB(i,b)});
+    colB.appendChild(b);
+  });
+  function pickA(i,node){ if(node.classList.contains('done'))return; sfxClick(); colA.querySelectorAll('.sel').forEach(n=>n.classList.remove('sel')); sel={i,node}; node.classList.add('sel'); }
+  function pickB(i,node){
+    if(node.classList.contains('done'))return;
+    if(!sel){ node.classList.add('shake'); setTimeout(()=>node.classList.remove('shake'),420); return; }
+    if(sel.i===i){
+      sel.node.classList.remove('sel'); sel.node.classList.add('done'); node.classList.add('done');
+      sfxCorrect(); addStars(1); matched++; sel=null;
+      if(matched===pairs.length){ setTimeout(()=>{ wrap.appendChild(el('div',{class:'feedback ok', style:'justify-content:center;text-align:center;margin-top:.6rem'}, '🎉 All matched! Super shopping!')); }, 200); }
+    } else {
+      sfxWrong(); const sn=sel.node; node.classList.add('shake'); sn.classList.add('shake');
+      setTimeout(()=>{ node.classList.remove('shake'); sn.classList.remove('shake','sel'); },450); sel=null;
+    }
+  }
+  wrap.appendChild(colA); wrap.appendChild(colB);
+  mount.appendChild(wrap);
+}
+
+// ---- sort into buckets ----
+function buildSort(mount, items, buckets){
+  let placed=0, sel=null;
+  const pool=el('div',{class:'pool'});
+  const chips=shuffle([...items]).map(it=> el('button',{class:'chip', html:it.label, onclick:e=>selectChip(it,e.currentTarget)}));
+  chips.forEach(c=>pool.appendChild(c));
+  function selectChip(it,node){ if(node.classList.contains('placed'))return; sfxClick(); pool.querySelectorAll('.sel').forEach(n=>n.classList.remove('sel')); sel={it,node}; node.classList.add('sel'); bk.querySelectorAll('.bucket').forEach(b=>b.classList.add('hot')); }
+  const bk=el('div',{class:'buckets'});
+  buckets.forEach(b=>{
+    const drop=el('div',{class:'drop'});
+    const box=el('div',{class:'bucket'});
+    box.appendChild(el('h4',{html:b.icon+' '+b.label}));
+    box.appendChild(drop);
+    box.addEventListener('click',()=>tryDrop(b.id, box, drop));
+    box.dataset.id=b.id;
+    bk.appendChild(box);
+  });
+  function tryDrop(bid, box, drop){
+    if(!sel) return;
+    if(sel.it.bucket===bid){
+      sfxCorrect(); addStars(1); placed++;
+      drop.appendChild(el('span',{class:'got', html:sel.it.label}));
+      sel.node.classList.add('placed');
+      bk.querySelectorAll('.bucket').forEach(b=>b.classList.remove('hot'));
+      sel=null;
+      if(placed===items.length){ mount.appendChild(el('div',{class:'feedback ok', style:'text-align:center;justify-content:center;margin-top:.7rem'}, '🎉 All sorted! You are a grammar star!')); }
+    } else {
+      sfxWrong(); box.classList.add('shake'); setTimeout(()=>box.classList.remove('shake'),420);
+    }
+  }
+  mount.appendChild(pool); mount.appendChild(bk);
+}
+</script>
+
+<script>
+/* ---- spelling with letter tiles ---- */
+function buildSpell(mount, items){
+  let i=0;
+  const box=el('div',{class:'spell'}); mount.appendChild(box);
+  function render(){
+    box.innerHTML='';
+    const it=items[i], word=it.word.toUpperCase();
+    box.appendChild(el('div',{class:'q-progress'}, 'Word '+(i+1)+' of '+items.length));
+    box.appendChild(el('div',{class:'clue'}, it.icon));
+    box.appendChild(el('div',{class:'cluetxt', html:it.clue}));
+    const slotsRow=el('div',{class:'slots'});
+    const slots=[];
+    for(let s=0;s<word.length;s++){
+      const sl=el('div',{class:'slot'}); slots.push(sl); slotsRow.appendChild(sl);
+    }
+    box.appendChild(slotsRow);
+    const tilesRow=el('div',{class:'tiles'});
+    const order=shuffle(word.split(''));
+    const tileEls=order.map((ch,idx)=>{
+      const t=el('button',{class:'tile'}, ch);
+      t.addEventListener('click',()=>place(ch,t));
+      tilesRow.appendChild(t); return t;
+    });
+    box.appendChild(tilesRow);
+    const res=el('div',{class:'res'}); box.appendChild(res);
+    const btns=el('div',{class:'btn-row'});
+    btns.appendChild(el('button',{class:'btn ghost', onclick:check},'Check ✓'));
+    btns.appendChild(el('button',{class:'btn-hear', onclick:()=>{ sfxClick(); speak(it.word); }},'🔊 Hear it'));
+    box.appendChild(btns);
+
+    let filled=0;
+    function place(ch,tile){
+      if(filled>=word.length) return;
+      sfxClick();
+      const sl=slots[filled]; sl.textContent=ch; sl.classList.add('full'); sl.dataset.tile=tileEls.indexOf(tile);
+      tile.classList.add('used'); filled++;
+      sl.onclick=()=>{ // tap a filled slot to take the letter back
+        sfxClick();
+        const ti=+sl.dataset.tile; tileEls[ti].classList.remove('used');
+        // shift letters after it back
+        const from=slots.indexOf(sl);
+        for(let k=from;k<word.length-1;k++){ slots[k].textContent=slots[k+1].textContent; slots[k].dataset.tile=slots[k+1].dataset.tile; slots[k].classList.toggle('full', !!slots[k+1].textContent); slots[k].onclick=slots[k+1].onclick; }
+        const last=slots[word.length-1]; last.textContent=''; last.classList.remove('full'); last.onclick=null; delete last.dataset.tile;
+        filled--;
+      };
+    }
+    function check(){
+      const guess=slots.map(s=>s.textContent).join('');
+      if(guess===word){
+        sfxCorrect(); addStars(2); res.className='res'; res.style.color='var(--ok)'; res.textContent='🎉 Correct! +2 stars';
+        slots.forEach(s=>{ s.style.borderColor='var(--ok)'; s.style.background='#e3f9ec'; });
+        const nx=el('button',{class:'btn', onclick:()=>{ sfxClick(); i++; (i<items.length)?render():done(); }}, i<items.length-1?'Next word ➜':'Finish ✓');
+        btns.innerHTML=''; btns.appendChild(nx);
+      } else {
+        sfxWrong(); res.style.color='var(--no)'; res.textContent='Not yet — try again! 💪';
+        slotsRow.classList.add('shake'); setTimeout(()=>slotsRow.classList.remove('shake'),420);
+      }
+    }
+  }
+  function done(){
+    box.innerHTML='';
+    box.appendChild(el('div',{class:'quiz-done'},
+      el('div',{class:'big-emoji'},'🏆'),
+      el('div',{class:'done-title'},'Spelling champion!'),
+      el('button',{class:'btn-again', onclick:()=>{ sfxClick(); i=0; render(); }},'🔁 Spell again')
+    ));
+  }
+  render();
+}
+
+/* ---- sentence builder (speaking) ---- */
+function buildSentences(mount, frames){
+  const box=el('div',{class:'builder'}); mount.appendChild(box);
+  frames.forEach((fr,fi)=>{
+    const line=el('div',{class:'frame', style:'margin-top:'+(fi?'1.6rem':'0')});
+    const state=[];
+    fr.parts.forEach(p=>{
+      if(typeof p==='string'){ line.appendChild(document.createTextNode(p)); }
+      else{
+        const idx=state.length; state.push({opts:p, i:0});
+        const b=el('button',{class:'blank empty'}, '_____');
+        b.addEventListener('click',()=>{
+          sfxClick();
+          state[idx].i=(state[idx].i+1)%p.length;
+          b.textContent=p[state[idx].i];
+          b.classList.toggle('empty', false);
+        });
+        line.appendChild(b);
+        line._blanks=line._blanks||[]; line._blanks.push({b,state:state,idx,opts:p});
+      }
+    });
+    const controls=el('div',{class:'controls-row'});
+    controls.appendChild(el('button',{class:'btn ghost', onclick:()=>{ // surprise
+      sfxClick();
+      line._blanks.forEach(o=>{ o.state[o.idx].i=Math.floor(Math.random()*o.opts.length); o.b.textContent=o.opts[o.state[o.idx].i]; o.b.classList.remove('empty'); });
+    }},'🎲 Surprise me'));
+    controls.appendChild(el('button',{class:'btn', onclick:()=>{ sfxClick(); speak(stripHTML(line.textContent)); }},'🔊 Say it'));
+    controls.appendChild(el('button',{class:'btn ghost', onclick:()=>{ sfxClick(); addStars(1); }},'I said it! ⭐'));
+    box.appendChild(line);
+    box.appendChild(controls);
+  });
+  box.appendChild(el('div',{class:'swap-note'},'👆 Tap the yellow words to change them, then read your sentence out loud!'));
+}
+
+/* ---- writing pad ---- */
+function insertWord(w){
+  const ta=$('#writepad'); ta.focus();
+  const s=ta.selectionStart, e=ta.selectionEnd, v=ta.value;
+  const before=v.slice(0,s), needSpace=before.length && !/\s$/.test(before);
+  const ins=(needSpace?' ':'')+w;
+  ta.value=before+ins+v.slice(e);
+  const pos=s+ins.length; ta.selectionStart=ta.selectionEnd=pos; sfxClick();
+}
+function checkWriting(){
+  const t=$('#writepad').value.trim();
+  const fb=$('#writeFeedback');
+  if(!t){ fb.style.color='var(--no)'; fb.textContent='✏️ Write a sentence first, then I will check it!'; sfxWrong(); return; }
+  const words=t.split(/\s+/).filter(Boolean).length;
+  const sentences=(t.match(/[.!?]+/g)||[]).length || 1;
+  const hasCompare=/(\b\w+er\b|\bmore\b|the\s+\w+est|\bthe\s+most\b|\bthe\s+best\b|\bthe\s+worst\b|\bbetter\b|\bworse\b)/i.test(t);
+  const startsCapital=/^[A-Z]/.test(t);
+  const endsStop=/[.!?]\s*$/.test(t);
+  const tips=[];
+  if(!startsCapital) tips.push('start with a capital letter');
+  if(!endsStop) tips.push('end with a full stop ( . )');
+  if(!hasCompare) tips.push('try a comparing word like <b>bigger</b>, <b>the best</b> or <b>more fun</b>');
+  let stars=1; if(words>=8)stars++; if(hasCompare)stars++; if(sentences>=2)stars++;
+  addStars(stars);
+  if(tips.length===0){
+    fb.style.color='var(--ok)';
+    fb.innerHTML='🌟 Wonderful! '+words+' words and you used comparing words. +'+stars+' stars!';
+  } else {
+    fb.style.color='var(--ink)';
+    fb.innerHTML='👍 Nice work — '+words+' words! Next time, '+tips.join(', and ')+'. +'+stars+' stars!';
+  }
+}
+
+/* ---- skills self check ---- */
+function buildSelfCheck(mount){
+  const data=['I can name lots of shops.','I can use comparing words (bigger, faster).','I can use "the best" and "the most".','I can talk about shops with a friend.','I can write sentences about shops.'];
+  const wrap=el('div',{class:'selfcheck'});
+  wrap.appendChild(el('h4',{}, '✅ How did I do? Tap a face for each line.'));
+  data.forEach(q=>{
+    const row=el('div',{class:'sc-row'});
+    row.appendChild(el('span',{class:'q'}, q));
+    ['😀','🙂','🤔'].forEach((f,fi)=>{
+      const sm=el('button',{class:'smiley', title:['Easy!','OK','A bit tricky'][fi]}, f);
+      sm.addEventListener('click',()=>{ sfxClick(); row.querySelectorAll('.smiley').forEach(x=>x.classList.remove('on')); sm.classList.add('on'); });
+      row.appendChild(sm);
+    });
+    wrap.appendChild(row);
+  });
+  mount.appendChild(wrap);
+}
+
+/* small confetti burst */
+function confetti(){
+  const ems=['⭐','🎉','🎈','🏆','✨','🛍️','💛','💜'];
+  for(let i=0;i<36;i++){
+    const c=el('span',{class:'confetti'}, ems[Math.floor(Math.random()*ems.length)]);
+    c.style.left=Math.random()*100+'vw';
+    c.style.animationDuration=(2.5+Math.random()*2.5)+'s';
+    c.style.animationDelay=(Math.random()*0.6)+'s';
+    c.style.fontSize=(1+Math.random()*1.4)+'rem';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),6000);
+  }
+}
+</script>
+
+<script>
+/* =========================================================
+   BUILD THE PAGE SECTIONS
+   ========================================================= */
+const main=$('#main');
+
+function section(id){ const s=el('section',{class:'section', id:'sec-'+id}); main.appendChild(s); return s; }
+function shopCard(parent, accent, builder){
+  const c=el('div',{class:'shopcard', style:'--accent:'+accent});
+  c.appendChild(el('div',{class:'awning'}));
+  const body=el('div',{class:'cardbody'}); c.appendChild(body);
+  parent.appendChild(c); builder(body); return body;
+}
+function nextBtns(parent, prevId, nextId, nextLabel){
+  const row=el('div',{class:'btn-row'});
+  if(prevId) row.appendChild(el('button',{class:'btn ghost', onclick:()=>go(prevId)},'⬅ Back'));
+  if(nextId) row.appendChild(el('button',{class:'btn big', onclick:()=>go(nextId)}, (nextLabel||'Next stop')+' ➜'));
+  parent.appendChild(row);
+}
+
+/* ---------- HOME ---------- */
+(function(){
+  const s=section('home');
+  const hero=el('div',{class:'hero'});
+  hero.appendChild(el('div',{class:'parade'},'🥖 📚 🥩 👕 🧸 📱 ⚽ 🐶'));
+  hero.appendChild(el('div',{class:'big'}, 'Welcome to ', el('span',{class:'c1'},'Shopping'), ' ', el('span',{class:'c2'},'Street'), '!'));
+  hero.appendChild(el('div',{class:'sub'},'Walk down our colourful street, visit the shops, and learn how to compare things. Collect ⭐ stars as you go!'));
+  s.appendChild(hero);
+
+  const grid=el('div',{class:'menu-grid'});
+  const cards=[
+    {id:'vocab1', ic:'🏪', t:'The Shops', d:'Learn 12 shop words', col:'var(--coral)'},
+    {id:'vocab2', ic:'💬', t:'Word Shop', d:'Tricky new words', col:'var(--teal)'},
+    {id:'comp',   ic:'⚖️', t:'Compare 2', d:'bigger · faster · more', col:'var(--sky)'},
+    {id:'super',  ic:'🏆', t:'The Best!', d:'the biggest · the most', col:'var(--sun)'},
+    {id:'prod',   ic:'⭐', t:'Your Turn', d:'Speak &amp; write', col:'var(--leaf)'}
+  ];
+  cards.forEach(c=>{
+    const b=el('button',{class:'menu-card', style:'--mc:'+c.col, onclick:()=>go(c.id)});
+    b.appendChild(el('div',{class:'mc-ic'},c.ic));
+    b.appendChild(el('div',{class:'mc-t'},c.t));
+    b.appendChild(el('div',{class:'mc-d', html:c.d}));
+    grid.appendChild(b);
+  });
+  s.appendChild(grid);
+
+  const start=el('div',{class:'btn-row'});
+  start.appendChild(el('button',{class:'btn big', onclick:()=>go('vocab1')},'Let\'s go shopping! 🛒'));
+  s.appendChild(start);
+})();
+
+/* ---------- VOCAB 1 : SHOPS ---------- */
+(function(){
+  const s=section('vocab1');
+  // Presentation
+  shopCard(s, 'var(--coral)', body=>{
+    body.appendChild(el('div',{class:'tag'},'📖 Learn'));
+    body.appendChild(el('h2',{class:'head'},'The Shops on our Street'));
+    body.appendChild(el('p',{class:'lead'},'Tap each shop to see what you can buy. Press 🔊 to hear the word!'));
+    const cards=SHOPS.map(sh=>({icon:sh.icon, title:sh.name, back:sh.back, say:sh.name+'. '+stripHTML(sh.back)}));
+    buildFlashGrid(body, cards);
+  });
+  // Practice 1: matching
+  shopCard(s, 'var(--coral)', body=>{
+    body.appendChild(el('div',{class:'tag'},'🎯 Play 1'));
+    body.appendChild(el('div',{class:'act-title'},'🔗 Match the shop to what it sells'));
+    body.appendChild(el('p',{class:'act-hint'},'Tap a shop, then tap what you buy there.'));
+    const picks=["baker's","butcher's","pet shop","music shop","sports shop","chemist"];
+    const pairs=picks.map(n=>{ const sh=SHOPS.find(x=>x.name===n); return {a:sh.icon+' '+sh.name, b:'<span class="mi">'+sh.si+'</span> '+sh.sells}; });
+    buildMatch(body, pairs);
+  });
+  // Practice 2: MCQ
+  shopCard(s, 'var(--coral)', body=>{
+    body.appendChild(el('div',{class:'tag'},'🎯 Play 2'));
+    body.appendChild(el('div',{class:'act-title'},'🛒 Which shop is it?'));
+    body.appendChild(el('p',{class:'act-hint'},'Read the question and tap the right shop.'));
+    const Q=[
+      {q:'Where can you buy <b>bread</b> and <b>cakes</b>?',           opts:["baker's","butcher's","pet shop","music shop"], a:0},
+      {q:'Where can you buy <b>meat</b> and <b>chicken</b>?',          opts:["chemist","butcher's","toy shop","newsagent"], a:1},
+      {q:'Where can you buy <b>medicine</b> and <b>sun cream</b>?',    opts:["clothes shop","music shop","chemist","bookshop"], a:2},
+      {q:'Where can you buy <b>jeans</b> and <b>T-shirts</b>?',        opts:["clothes shop","sports shop","baker's","pet shop"], a:0},
+      {q:'Where can you buy <b>mobiles</b> and <b>tablets</b>?',       opts:["music shop","electronics shop","toy shop","baker's"], a:1},
+      {q:'Where can you buy <b>guitars</b> and <b>pianos</b>?',        opts:["electronics shop","sports shop","music shop","newsagent"], a:2},
+      {q:'Where can you buy <b>magazines</b> and <b>pens</b>?',        opts:["newsagent","bookshop","chemist","pet shop"], a:0},
+      {q:'Where can you buy <b>cats</b> and <b>birds</b>?',            opts:["toy shop","pet shop","butcher's","clothes shop"], a:1},
+      {q:'Where can you buy <b>rackets</b> and <b>football boots</b>?',opts:["clothes shop","department store","sports shop","music shop"], a:2},
+      {q:'Where can you buy <b>games</b> and <b>puzzles</b>?',         opts:["toy shop","newsagent","electronics shop","baker's"], a:0},
+      {q:'Where can you buy <b>novels</b> and <b>comics</b>?',         opts:["newsagent","bookshop","music shop","pet shop"], a:1},
+      {q:'Which shop sells <b>lots of different things</b> in one big building?', opts:["baker's","toy shop","department store","chemist"], a:2}
+    ];
+    buildMCQ(body, Q);
+  });
+  nextBtns(s, 'home', 'vocab2', 'Go to the Word Shop');
+})();
+
+/* ---------- VOCAB 2 : WORDS ---------- */
+(function(){
+  const s=section('vocab2');
+  shopCard(s, 'var(--teal)', body=>{
+    body.appendChild(el('div',{class:'tag'},'📖 Learn'));
+    body.appendChild(el('h2',{class:'head'},'The Word Shop'));
+    body.appendChild(el('p',{class:'lead'},'These useful words help us talk about shopping. Tap a card to see what it means.'));
+    const cards=WORDS.map(w=>({icon:w.icon, title:w.word, back:'<b>'+w.mean+'</b><br>'+w.ex, say:w.word+'. '+w.mean+'. '+stripHTML(w.ex)}));
+    buildFlashGrid(body, cards);
+  });
+  // match word -> meaning
+  shopCard(s, 'var(--teal)', body=>{
+    body.appendChild(el('div',{class:'tag'},'🎯 Play 1'));
+    body.appendChild(el('div',{class:'act-title'},'🧠 Match the word to its meaning'));
+    body.appendChild(el('p',{class:'act-hint'},'Tap a word, then tap its meaning.'));
+    const picks=['selection','gadget','customer','price','advert','possible'];
+    const pairs=picks.map(p=>{ const w=WORDS.find(x=>x.word===p); return {a:w.icon+' '+w.word, b:w.mean}; });
+    buildMatch(body, pairs);
+  });
+  // complete the sentence
+  shopCard(s, 'var(--teal)', body=>{
+    body.appendChild(el('div',{class:'tag'},'🎯 Play 2'));
+    body.appendChild(el('div',{class:'act-title'},'✏️ Choose the best word'));
+    body.appendChild(el('p',{class:'act-hint'},'Pick the word that fits the gap.'));
+    const Q=[
+      {q:'A phone or a tablet is an _____ thing.', opts:['electronic','literature','price'], a:0},
+      {q:'The shop has a big _____ of toys to choose from.', opts:['advert','selection','customer'], a:1},
+      {q:'How much is it? What is the _____ ?', opts:['price','gadget','store'], a:0},
+      {q:'A person who buys things is a _____.', opts:['customer','advert','tablet'], a:0},
+      {q:'I saw a funny _____ on TV that said "Buy now!"', opts:['gadget','advert','selection'], a:1},
+      {q:'These two shoes are _____ colours — one red, one blue.', opts:['possible','different','electronic'], a:1},
+      {q:'A small clever machine that helps you is a _____.', opts:['gadget','literature','price'], a:0},
+      {q:'You can read stories and poems — that is English _____.', opts:['advert','customer','literature'], a:2}
+    ];
+    buildMCQ(body, Q);
+  });
+  // spelling tiles
+  shopCard(s, 'var(--teal)', body=>{
+    body.appendChild(el('div',{class:'tag'},'🎯 Play 3'));
+    body.appendChild(el('div',{class:'act-title'},'🔤 Spell the word'));
+    body.appendChild(el('p',{class:'act-hint'},'Tap the letters in the right order. Worth +2 stars each!'));
+    const items=[
+      {word:'price',    icon:'💲', clue:'how much it costs'},
+      {word:'gadget',   icon:'🎛️', clue:'a small clever machine'},
+      {word:'tablet',   icon:'📲', clue:'a flat computer you touch'},
+      {word:'customer', icon:'🧑‍🦰', clue:'a person who buys things'},
+      {word:'advert',   icon:'📢', clue:'it says "buy this!"'},
+      {word:'selection',icon:'🗂️', clue:'things to choose from'}
+    ];
+    buildSpell(body, items);
+  });
+  nextBtns(s, 'vocab1', 'comp', 'Learn to compare');
+})();
+
+/* ---------- COMPARATIVE ---------- */
+(function(){
+  const s=section('comp');
+  shopCard(s, 'var(--sky)', body=>{
+    body.appendChild(el('div',{class:'tag'},'📖 Learn'));
+    body.appendChild(el('h2',{class:'head'},'Comparing TWO things ⚖️'));
+    body.appendChild(el('div',{class:'foxie'}, el('span',{class:'fox'},'🦊'), el('p',{}, 'When you compare two things, you use a comparing word and the little word ', el('b',{},'than'), '.')));
+    const rules=el('div');
+    rules.innerHTML =
+      '<div style="display:grid;gap:.7rem">'+
+      '<div style="background:#eef7ff;border-radius:.9rem;padding:.8rem"><b style="color:var(--sky);font-size:1.05rem">① Short words → add <span style="font-size:1.2rem">-er</span></b><br>'+
+        'cheap → <b>cheaper</b> · fast → <b>faster</b> · small → <b>smaller</b><br>'+
+        '<span style="color:#5b5a7a;font-weight:700;font-size:.9rem">big → big<b>g</b>er · nice → nice<b>r</b> · happy → happ<b>i</b>er</span></div>'+
+      '<div style="background:#fff0f6;border-radius:.9rem;padding:.8rem"><b style="color:var(--pink);font-size:1.05rem">② Long words → put <span style="font-size:1.1rem">more</span> in front</b><br>'+
+        'expensive → <b>more expensive</b> · amazing → <b>more amazing</b></div>'+
+      '<div style="background:#fff7e0;border-radius:.9rem;padding:.8rem"><b style="color:#b8860b;font-size:1.05rem">③ Tricky ones (learn these!)</b><br>'+
+        'good → <b>better</b> · bad → <b>worse</b> · far → <b>further</b></div>'+
+      '<div style="background:#eafaf0;border-radius:.9rem;padding:.8rem;text-align:center;font-size:1.1rem"><b>A tablet is more expensive <span style="color:var(--leaf)">than</span> a book.</b></div>'+
+      '</div>';
+    body.appendChild(rules);
+    body.appendChild(el('div',{class:'btn-row left'}, el('button',{class:'btn-hear', onclick:()=>{ sfxClick(); speak('A tablet is more expensive than a book. A car is faster than a bike.'); }},'🔊 Hear examples')));
+  });
+  // sort
+  shopCard(s, 'var(--sky)', body=>{
+    body.appendChild(el('div',{class:'tag'},'🎯 Play 1'));
+    body.appendChild(el('div',{class:'act-title'},'🗂️ Sort the words'));
+    body.appendChild(el('p',{class:'act-hint'},'Tap a word, then tap the right box: does it add -er, use "more", or is it tricky?'));
+    const items=[
+      {label:'cheap', bucket:'er'},{label:'big', bucket:'er'},{label:'fast', bucket:'er'},
+      {label:'expensive', bucket:'more'},{label:'amazing', bucket:'more'},{label:'beautiful', bucket:'more'},
+      {label:'good', bucket:'irr'},{label:'bad', bucket:'irr'},{label:'far', bucket:'irr'}
+    ];
+    const buckets=[{id:'er', icon:'➕', label:'add -er'},{id:'more', icon:'🔜', label:'use "more"'},{id:'irr', icon:'⭐', label:'tricky ones'}];
+    buildSort(body, items, buckets);
+  });
+  // make comparative
+  shopCard(s, 'var(--sky)', body=>{
+    body.appendChild(el('div',{class:'tag'},'🎯 Play 2'));
+    body.appendChild(el('div',{class:'act-title'},'🔧 Make the comparing word'));
+    body.appendChild(el('p',{class:'act-hint'},'Pick the correct comparing word.'));
+    const Q=[
+      {q:'big →', opts:['bigger','more big','biggest'], a:0},
+      {q:'cheap →', opts:['more cheap','cheaper','cheapest'], a:1},
+      {q:'expensive →', opts:['expensiver','more expensive','expensivest'], a:1},
+      {q:'good →', opts:['gooder','more good','better'], a:2},
+      {q:'bad →', opts:['worse','badder','more bad'], a:0},
+      {q:'happy →', opts:['more happy','happyer','happier'], a:2},
+      {q:'fast →', opts:['faster','more fast','fastest'], a:0},
+      {q:'amazing →', opts:['amazinger','more amazing','amazingest'], a:1}
+    ];
+    buildMCQ(body, Q);
+  });
+  // complete sentence
+  shopCard(s, 'var(--sky)', body=>{
+    body.appendChild(el('div',{class:'tag'},'🎯 Play 3'));
+    body.appendChild(el('div',{class:'act-title'},'🧩 Finish the sentence'));
+    body.appendChild(el('p',{class:'act-hint'},'Choose the right comparing word. Don\'t forget — we compare TWO things!'));
+    const Q=[
+      {q:'A plane is _____ than a car. <i>(fast)</i>', opts:['faster','fastest','more fast'], a:0},
+      {q:'This shop is _____ than that shop. <i>(cheap)</i>', opts:['cheapest','cheaper','more cheap'], a:1},
+      {q:'A tablet is _____ than a book. <i>(expensive)</i>', opts:['expensiver','expensivest','more expensive'], a:2},
+      {q:'My new phone is _____ than my old one. <i>(good)</i>', opts:['gooder','better','best'], a:1},
+      {q:'A lion is _____ than a cat. <i>(big)</i>', opts:['bigger','biggest','more big'], a:0},
+      {q:'Today is _____ than yesterday. <i>(bad)</i>', opts:['baddest','more bad','worse'], a:2}
+    ];
+    buildMCQ(body, Q);
+  });
+  nextBtns(s, 'vocab2', 'super', 'Find the BEST');
+})();
+
+/* ---------- SUPERLATIVE ---------- */
+(function(){
+  const s=section('super');
+  shopCard(s, 'var(--sun)', body=>{
+    body.appendChild(el('div',{class:'tag'},'📖 Learn'));
+    body.appendChild(el('h2',{class:'head'},'The BEST of all! 🏆'));
+    body.appendChild(el('div',{class:'foxie'}, el('span',{class:'fox'},'🦊'), el('p',{}, 'Use these words to compare ', el('b',{},'one thing with ALL the others'), '. They start with the little word ', el('b',{},'the'), '.')));
+    const rules=el('div');
+    rules.innerHTML=
+      '<div style="display:grid;gap:.7rem">'+
+      '<div style="background:#fff7e0;border-radius:.9rem;padding:.8rem"><b style="color:#b8860b;font-size:1.05rem">① Short words → the …<span style="font-size:1.2rem">-est</span></b><br>'+
+        'cheap → <b>the cheapest</b> · big → <b>the biggest</b> · fast → <b>the fastest</b></div>'+
+      '<div style="background:#fff0f6;border-radius:.9rem;padding:.8rem"><b style="color:var(--pink);font-size:1.05rem">② Long words → <span style="font-size:1.1rem">the most</span> …</b><br>'+
+        'expensive → <b>the most expensive</b> · amazing → <b>the most amazing</b></div>'+
+      '<div style="background:#eef7ff;border-radius:.9rem;padding:.8rem"><b style="color:var(--sky);font-size:1.05rem">③ Tricky ones</b><br>'+
+        'good → <b>the best</b> · bad → <b>the worst</b> · far → <b>the furthest</b></div>'+
+      '<div style="background:#eafaf0;border-radius:.9rem;padding:.8rem;text-align:center;font-size:1.1rem"><b>The department store is <span style="color:var(--leaf)">the biggest</span> shop in town!</b></div>'+
+      '</div>';
+    body.appendChild(rules);
+    body.appendChild(el('div',{class:'btn-row left'}, el('button',{class:'btn-hear', onclick:()=>{ sfxClick(); speak('The department store is the biggest shop in town. This is the best toy shop ever.'); }},'🔊 Hear examples')));
+  });
+  // make superlative
+  shopCard(s, 'var(--sun)', body=>{
+    body.appendChild(el('div',{class:'tag'},'🎯 Play 1'));
+    body.appendChild(el('div',{class:'act-title'},'🔧 Make the "best" word'));
+    body.appendChild(el('p',{class:'act-hint'},'Pick the correct superlative.'));
+    const Q=[
+      {q:'big →', opts:['the biggest','the most big','the bigger'], a:0},
+      {q:'cheap →', opts:['the most cheap','the cheapest','the cheaper'], a:1},
+      {q:'expensive →', opts:['the expensivest','the most expensive','the expensiver'], a:1},
+      {q:'good →', opts:['the goodest','the most good','the best'], a:2},
+      {q:'bad →', opts:['the worst','the baddest','the most bad'], a:0},
+      {q:'amazing →', opts:['the amazingest','the most amazing','the amazinger'], a:1}
+    ];
+    buildMCQ(body, Q);
+  });
+  // star table reading
+  shopCard(s, 'var(--sun)', body=>{
+    body.appendChild(el('div',{class:'tag'},'🎯 Play 2'));
+    body.appendChild(el('div',{class:'act-title'},'⭐ Read the star table'));
+    body.appendChild(el('p',{class:'act-hint'},'More stars = the most / the best. Look at the table, then answer.'));
+    const shops=[{n:'TechTown', ic:'📱'},{n:'GadgetGo', ic:'🛒'},{n:'SmartStore', ic:'💡'}];
+    const rows=[
+      {f:'Big selection', v:[3,2,1]},
+      {f:'Cool gadgets',  v:[2,3,2]},
+      {f:'Low prices (cheap)', v:[1,2,3]},
+      {f:'Friendly staff', v:[2,1,3]},
+      {f:'Fast delivery', v:[3,2,1]}
+    ];
+    const wrap=el('div',{class:'tablewrap'});
+    const tbl=el('table',{class:'startable'});
+    const thead=el('thead'); const htr=el('tr'); htr.appendChild(el('th',{},'⭐ rating'));
+    shops.forEach(sh=> htr.appendChild(el('th',{class:'shopname'}, el('span',{class:'ic'},sh.ic), sh.n)));
+    thead.appendChild(htr); tbl.appendChild(thead);
+    const tb=el('tbody');
+    rows.forEach(r=>{ const tr=el('tr'); tr.appendChild(el('td',{class:'feat'}, r.f)); r.v.forEach(v=> tr.appendChild(el('td',{}, el('span',{class:'stars-cell'}, '⭐'.repeat(v))))); tb.appendChild(tr); });
+    tbl.appendChild(tb); wrap.appendChild(tbl); body.appendChild(wrap);
+
+    const Q=[
+      {q:'Which shop has <b>the biggest selection</b>?', opts:['TechTown','GadgetGo','SmartStore'], a:0},
+      {q:'Which shop has <b>the coolest gadgets</b>?', opts:['SmartStore','GadgetGo','TechTown'], a:1},
+      {q:'Which shop has <b>the cheapest prices</b>?', opts:['SmartStore','TechTown','GadgetGo'], a:0},
+      {q:'Which shop has <b>the friendliest staff</b>?', opts:['TechTown','GadgetGo','SmartStore'], a:2},
+      {q:'Which shop has <b>the fastest delivery</b>?', opts:['TechTown','SmartStore','GadgetGo'], a:0}
+    ];
+    buildMCQ(body, Q);
+  });
+  // customer opinions
+  shopCard(s, 'var(--sun)', body=>{
+    body.appendChild(el('div',{class:'tag'},'🎯 Play 3'));
+    body.appendChild(el('div',{class:'act-title'},'💬 Finish the customer reviews'));
+    body.appendChild(el('p',{class:'act-hint'},'These shoppers are telling everyone! Choose the best word.'));
+    const Q=[
+      {q:'⭐⭐⭐⭐ "This store has _____ offers online!" <i>(amazing)</i>', opts:['the amazingest','the most amazing','more amazing'], a:1},
+      {q:'⭐⭐⭐⭐ "They have _____ website of any shop!" <i>(fast)</i>', opts:['the fastest','the most fast','faster'], a:0},
+      {q:'⭐⭐⭐ "These are _____ shop assistants in town!" <i>(friendly)</i>', opts:['the friendlier','the most friendly','the friendliest'], a:2},
+      {q:'⭐⭐ "Sadly, it is _____ store on the web." <i>(expensive)</i>', opts:['the most expensive','the expensivest','more expensive'], a:0},
+      {q:'⭐ "Don\'t go there — it is _____ shop ever!" <i>(bad)</i>', opts:['the baddest','the worst','worse'], a:1}
+    ];
+    buildMCQ(body, Q);
+  });
+  nextBtns(s, 'comp', 'prod', 'Now it\'s YOUR turn');
+})();
+
+/* ---------- PRODUCTION ---------- */
+(function(){
+  const s=section('prod');
+  // Speaking
+  shopCard(s, 'var(--leaf)', body=>{
+    body.appendChild(el('div',{class:'tag'},'🗣️ Speak'));
+    body.appendChild(el('h2',{class:'head'},'Talk about shops!'));
+    body.appendChild(el('div',{class:'foxie'}, el('span',{class:'fox'},'🦊'), el('p',{}, 'Build a sentence, tap ', el('b',{},'🔊 Say it'), ' to hear it, then say it out loud to a friend. Tap ', el('b',{},'I said it! ⭐'), ' to win a star!')));
+    const frames=[
+      {parts:['The ', ['toy shop','music shop','sports shop','pet shop','clothes shop','department store'], ' is more ', ['exciting','colourful','expensive','interesting','popular','amazing'], ' than the ', ['chemist',"baker's","butcher's",'newsagent','bookshop','music shop'], '.']},
+      {parts:['The ', ['department store','toy shop','sports shop','bookshop','electronics shop'], ' is ', ['the biggest','the best','the coolest','the cheapest','the most fun'], ' shop in town!']},
+      {parts:['I think the ', ['toy shop','pet shop','music shop','sports shop','clothes shop'], ' is ', ['better','more fun','more colourful','cheaper','cooler'], ' than the ', ['newsagent','chemist',"baker's",'bookshop','department store'], '.']}
+    ];
+    buildSentences(body, frames);
+  });
+  // Writing
+  shopCard(s, 'var(--leaf)', body=>{
+    body.appendChild(el('div',{class:'tag'},'✍️ Write'));
+    body.appendChild(el('div',{class:'act-title'},'📝 Write your own sentences'));
+    body.appendChild(el('p',{class:'act-hint'},'Use shop words AND comparing words. Try to write 2 or 3 sentences!'));
+    const prompts=el('ul',{class:'prompts'});
+    prompts.innerHTML=
+      '<li>1. Compare two shops. <b>(The toy shop is more fun than the chemist.)</b></li>'+
+      '<li>2. Write about the best shop in your town. <b>(use the biggest / the best)</b></li>'+
+      '<li>3. Write a tiny advert for a shop! <b>(We have the cheapest prices!)</b></li>';
+    body.appendChild(prompts);
+
+    body.appendChild(el('div',{class:'wb-label'},'🛍️ Shop words — tap to add:'));
+    const wb1=el('div',{class:'wordbank'});
+    ["baker's","bookshop","butcher's","chemist","clothes shop","department store","electronics shop","music shop","newsagent","pet shop","sports shop","toy shop"].forEach(w=> wb1.appendChild(el('button',{onclick:()=>insertWord(w)}, w)));
+    body.appendChild(wb1);
+
+    body.appendChild(el('div',{class:'wb-label'},'⚖️ Comparing words — tap to add:'));
+    const wb2=el('div',{class:'wordbank'});
+    ['bigger','cheaper','faster','more fun','more exciting','more expensive','better','worse','the biggest','the best','the cheapest','the most amazing','than'].forEach(w=> wb2.appendChild(el('button',{onclick:()=>insertWord(w)}, w)));
+    body.appendChild(wb2);
+
+    body.appendChild(el('textarea',{id:'writepad', placeholder:'Write here... e.g. The department store is the biggest shop in my town.'}));
+    const row=el('div',{class:'btn-row left'});
+    row.appendChild(el('button',{class:'btn', onclick:checkWriting},'✅ Check my writing'));
+    row.appendChild(el('button',{class:'btn ghost', onclick:()=>{ sfxClick(); window.print(); }},'🖨️ Print my work'));
+    body.appendChild(row);
+    body.appendChild(el('div',{id:'writeFeedback', class:'write-feedback'}));
+
+    buildSelfCheck(body);
+  });
+  nextBtns(s, 'super', 'finish', 'I finished!');
+})();
+
+/* ---------- FINISH ---------- */
+(function(){
+  const s=section('finish');
+  shopCard(s, 'var(--pink)', body=>{
+    const w=el('div',{class:'finish-wrap'});
+    w.appendChild(el('div',{class:'trophy'},'🏆'));
+    w.appendChild(el('h2',{class:'head', style:'font-size:2rem'},'You did it! Amazing shopping!'));
+    w.appendChild(el('p',{class:'lead', style:'text-align:center'},'You learned shop words and how to compare things. Look how many stars you collected:'));
+    w.appendChild(el('div',{class:'finish-stars'}, '⭐ ', el('span',{id:'finalStars'},'0'), ' stars!'));
+    const recap=el('div',{style:'background:#fff;border-radius:1rem;padding:1rem;margin:1.1rem auto;max-width:30rem;text-align:left;box-shadow:var(--card-shadow)'});
+    recap.innerHTML='<b style="font-family:Fredoka,sans-serif;color:var(--pink)">🌟 You can now…</b><ul style="font-weight:800;line-height:1.7;margin:.5rem 0 0"><li>name 12 shops 🏪</li><li>use words like <b>gadget</b>, <b>customer</b> &amp; <b>price</b> 💬</li><li>compare two things: <b>bigger</b>, <b>faster</b>, <b>more fun</b> ⚖️</li><li>find the best: <b>the biggest</b>, <b>the best</b>, <b>the most amazing</b> 🏆</li></ul>';
+    w.appendChild(recap);
+    const row=el('div',{class:'btn-row'});
+    row.appendChild(el('button',{class:'btn big', onclick:()=>{ confetti(); sfxWin(); }},'🎉 Celebrate!'));
+    row.appendChild(el('button',{class:'btn ghost', onclick:()=>go('home')},'🏠 Back to start'));
+    w.appendChild(row);
+    body.appendChild(w);
+  });
+})();
+
+/* =========================================================
+   INIT
+   ========================================================= */
+buildNav();
+applySize();
+// keep final star tally in sync when finish is shown
+const _go=go;
+go=function(id){ _go(id); if(id==='finish'){ const f=$('#finalStars'); if(f) f.textContent=App.stars; setTimeout(()=>{ confetti(); sfxWin(); },300); } };
+go('home');
+
+// unlock audio on first interaction (autoplay policies)
+['pointerdown','keydown','touchstart'].forEach(ev=> window.addEventListener(ev, ()=>ensureAudio(), {once:true}));
+</script>
+</body>
+</html>
